@@ -39,8 +39,6 @@ _play_command = ()
 def play(filename):
     '''
     Attempt to play the given audio file.
-
-    `filename` should be the complete path name to the file to play.
     '''
 
     if not os.path.exists(filename):
@@ -48,11 +46,13 @@ def play(filename):
 
     if have_redis:
         try:
+            pathname = os.path.abspath(filename)
+
             r = redis.Redis(host='redis', port=6379)
-            r.publish('jac:audio:play', filename)
+            r.publish('jac:audio:play', pathname)
             r.quit()
 
-            _log_message('Played sound via Redis: {}'.format(filename))
+            _log_message('Played sound via Redis: {}'.format(pathname))
 
         except:
             _log_message('Failed to play sound via Redis')
